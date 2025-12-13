@@ -1,17 +1,31 @@
-import React from 'react';
-import { Tabs } from 'expo-router';
-import { View, StyleSheet, Platform } from 'react-native';
+import React from "react";
+import { Tabs } from "expo-router";
+import { View, StyleSheet, Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Home,
   Map,
   MessageSquare,
   Briefcase,
   ShoppingBag,
-} from 'lucide-react-native';
-import { useTheme } from '../../src/theme';
+} from "lucide-react-native";
+import { useTheme } from "../../src/theme";
 
 export default function TabLayout() {
   const { colors, shadows } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  // Calculate proper bottom padding with safe area insets
+  const bottomPadding =
+    Platform.OS === "ios"
+      ? Math.max(insets.bottom, 8) + 8 // Minimum 8px + safe area inset
+      : Math.max(insets.bottom, 12); // Minimum 12px or safe area inset
+
+  // Calculate tab bar height dynamically
+  const tabBarHeight =
+    Platform.OS === "ios"
+      ? 60 + bottomPadding // Base height + bottom padding
+      : 56 + bottomPadding; // Base height + bottom padding
 
   return (
     <Tabs
@@ -24,21 +38,24 @@ export default function TabLayout() {
           borderTopColor: colors.border,
           borderTopWidth: 1,
           paddingTop: 8,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
-          height: Platform.OS === 'ios' ? 88 : 68,
+          paddingBottom: bottomPadding,
+          height: tabBarHeight,
           ...shadows.sm,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '600',
+          fontWeight: "600",
           marginTop: 4,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 4,
         },
       }}
     >
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Home',
+          title: "Home",
           tabBarIcon: ({ color, size }) => (
             <Home size={size} color={color} strokeWidth={2} />
           ),
@@ -47,7 +64,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Explore',
+          title: "Explore",
           tabBarIcon: ({ color, size }) => (
             <Map size={size} color={color} strokeWidth={2} />
           ),
@@ -56,7 +73,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="chat"
         options={{
-          title: 'AI Chat',
+          title: "AI Chat",
           tabBarIcon: ({ color, size }) => (
             <MessageSquare size={size} color={color} strokeWidth={2} />
           ),
@@ -65,7 +82,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="trips"
         options={{
-          title: 'Trips',
+          title: "Trips",
           tabBarIcon: ({ color, size }) => (
             <Briefcase size={size} color={color} strokeWidth={2} />
           ),
@@ -74,7 +91,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="marketplace"
         options={{
-          title: 'Shop',
+          title: "Shop",
           tabBarIcon: ({ color, size }) => (
             <ShoppingBag size={size} color={color} strokeWidth={2} />
           ),

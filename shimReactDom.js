@@ -1,0 +1,2 @@
+// shimReactDom
+module.exports = {};

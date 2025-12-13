@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useEffect } from "react";
+import { View, Text, StyleSheet, Image } from "react-native";
+import { useRouter } from "expo-router";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -8,8 +8,8 @@ import Animated, {
   withSequence,
   withDelay,
   runOnJS,
-} from 'react-native-reanimated';
-import { useTheme } from '../src/theme';
+} from "react-native-reanimated";
+import { useTheme } from "../src/theme";
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -24,8 +24,8 @@ export default function SplashScreen() {
 
     // Navigate after delay
     const timeout = setTimeout(() => {
-      // For now, navigate to tabs. Later will check auth state
-      router.replace('/(tabs)/home');
+      // Navigate to onboarding welcome page after splash
+      router.replace("/(auth)/onboarding/welcome");
     }, 2000);
 
     return () => clearTimeout(timeout);
@@ -52,34 +52,34 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   content: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   logoContainer: {
     width: 100,
     height: 100,
     borderRadius: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 24,
   },
   logoText: {
     fontSize: 48,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+    fontWeight: "bold",
+    color: "#FFFFFF",
   },
   title: {
     fontSize: 36,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+    fontWeight: "bold",
+    color: "#FFFFFF",
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: "rgba(255, 255, 255, 0.8)",
   },
 });

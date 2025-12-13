@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -6,102 +6,59 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Mail, ArrowLeft, Check } from 'lucide-react-native';
-import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
-import { useTheme } from '../../src/theme';
-import { Button, Input, IconButton } from '../../src/components/common';
-import { useAuthStore } from '../../src/store/authStore';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { Mail, ArrowLeft } from "lucide-react-native";
+import Animated, { FadeInUp } from "react-native-reanimated";
+import { useTheme } from "../../src/theme";
+import { Button, Input, IconButton } from "../../src/components/common";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const { colors, borderRadius } = useTheme();
-  const { signInWithMagicLink } = useAuthStore();
+  const { colors } = useTheme();
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  const handleSignIn = async () => {
+  const handleSignIn = () => {
     if (!validateEmail(email)) {
-      setError('Please enter a valid email address');
+      setError("Please enter a valid email address");
       return;
     }
 
-    setError('');
+    if (!password) {
+      setError("Please enter a password");
+      return;
+    }
+
+    setError("");
     setLoading(true);
 
-    const { error } = await signInWithMagicLink(email);
-
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
-    } else {
-      setSent(true);
-    }
+    // Simulate sign in - navigate to home after a brief delay
+    setTimeout(() => {
+      setLoading(false);
+      router.replace("/(tabs)/home");
+    }, 500);
   };
 
   const handleSkip = () => {
-    router.replace('/(tabs)/home');
+    router.replace("/(tabs)/home");
   };
 
-  if (sent) {
-    return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-        <Animated.View
-          entering={FadeIn.duration(300)}
-          style={styles.successContainer}
-        >
-          <View
-            style={[
-              styles.successIcon,
-              { backgroundColor: colors.success },
-            ]}
-          >
-            <Check size={48} color="#FFFFFF" />
-          </View>
-          <Text style={[styles.successTitle, { color: colors.foreground }]}>
-            Check your email
-          </Text>
-          <Text style={[styles.successText, { color: colors.mutedForeground }]}>
-            We've sent a magic link to
-          </Text>
-          <Text style={[styles.emailText, { color: colors.primary }]}>
-            {email}
-          </Text>
-          <Text style={[styles.successHint, { color: colors.mutedForeground }]}>
-            Click the link in the email to sign in
-          </Text>
-
-          <View style={styles.successActions}>
-            <Button
-              variant="outline"
-              onPress={() => {
-                setSent(false);
-                setEmail('');
-              }}
-            >
-              Use different email
-            </Button>
-          </View>
-        </Animated.View>
-      </SafeAreaView>
-    );
-  }
-
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardView}
       >
         {/* Header */}
@@ -112,7 +69,9 @@ export default function SignInScreen() {
             onPress={() => router.back()}
           />
           <Pressable onPress={handleSkip}>
-            <Text style={[styles.skipText, { color: colors.primary }]}>Skip</Text>
+            <Text style={[styles.skipText, { color: colors.primary }]}>
+              Skip
+            </Text>
           </Pressable>
         </View>
 
@@ -122,12 +81,7 @@ export default function SignInScreen() {
           style={styles.content}
         >
           <View style={styles.logoContainer}>
-            <View
-              style={[
-                styles.logo,
-                { backgroundColor: colors.primary },
-              ]}
-            >
+            <View style={[styles.logo, { backgroundColor: colors.primary }]}>
               <Text style={styles.logoText}>V</Text>
             </View>
           </View>
@@ -139,7 +93,7 @@ export default function SignInScreen() {
             Sign in to save your trips and sync across devices
           </Text>
 
-          {/* Email Input */}
+          {/* Sign In Form */}
           <View style={styles.form}>
             <Input
               label="Email"
@@ -150,32 +104,45 @@ export default function SignInScreen() {
               value={email}
               onChangeText={(text) => {
                 setEmail(text);
-                setError('');
+                setError("");
               }}
-              error={error}
               leftIcon={<Mail size={20} color={colors.mutedForeground} />}
             />
+
+            <Input
+              label="Password"
+              placeholder="Enter your password"
+              secureTextEntry
+              autoCapitalize="none"
+              value={password}
+              onChangeText={(text) => {
+                setPassword(text);
+                setError("");
+              }}
+            />
+
+            {error ? (
+              <Text style={[styles.errorText, { color: colors.destructive }]}>
+                {error}
+              </Text>
+            ) : null}
 
             <Button
               onPress={handleSignIn}
               loading={loading}
-              disabled={!email.trim()}
+              disabled={!email.trim() || !password.trim()}
               fullWidth
             >
-              Continue with Email
+              Sign In
             </Button>
-
-            <Text style={[styles.hint, { color: colors.mutedForeground }]}>
-              We'll send you a magic link to sign in - no password needed
-            </Text>
           </View>
         </Animated.View>
 
         {/* Footer */}
         <View style={styles.footer}>
           <Text style={[styles.terms, { color: colors.mutedForeground }]}>
-            By continuing, you agree to our{' '}
-            <Text style={{ color: colors.primary }}>Terms of Service</Text> and{' '}
+            By continuing, you agree to our{" "}
+            <Text style={{ color: colors.primary }}>Terms of Service</Text> and{" "}
             <Text style={{ color: colors.primary }}>Privacy Policy</Text>
           </Text>
         </View>
@@ -192,15 +159,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   skipText: {
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   content: {
     flex: 1,
@@ -208,39 +175,39 @@ const styles = StyleSheet.create({
     paddingTop: 40,
   },
   logoContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 32,
   },
   logo: {
     width: 80,
     height: 80,
     borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   logoText: {
     fontSize: 40,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+    fontWeight: "bold",
+    color: "#FFFFFF",
   },
   title: {
     fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: 40,
   },
   form: {
     gap: 20,
   },
-  hint: {
-    fontSize: 13,
-    textAlign: 'center',
-    paddingHorizontal: 20,
+  errorText: {
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: -10,
   },
   footer: {
     padding: 24,
@@ -248,44 +215,7 @@ const styles = StyleSheet.create({
   },
   terms: {
     fontSize: 12,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 18,
-  },
-  successContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  successIcon: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 32,
-  },
-  successTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 12,
-  },
-  successText: {
-    fontSize: 16,
-    marginBottom: 4,
-  },
-  emailText: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 16,
-  },
-  successHint: {
-    fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 32,
-  },
-  successActions: {
-    width: '100%',
-    maxWidth: 300,
   },
 });

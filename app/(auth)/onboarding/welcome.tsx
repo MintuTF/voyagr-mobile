@@ -1,53 +1,46 @@
-import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Dimensions,
-  FlatList,
-  Pressable,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { MapPin, Sparkles, Users, Calendar } from 'lucide-react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import { useTheme } from '../../../src/theme';
-import { Button } from '../../../src/components/common';
+import React, { useState, useRef } from "react";
+import { View, Text, StyleSheet, Dimensions, FlatList } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { MapPin, Sparkles, Users, Calendar } from "lucide-react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { useTheme } from "../../../src/theme";
+import { Button } from "../../../src/components/common";
 
-const { width } = Dimensions.get('window');
+const { width } = Dimensions.get("window");
 
 const ONBOARDING_SLIDES = [
   {
-    id: '1',
+    id: "1",
     icon: Sparkles,
-    title: 'AI-Powered Planning',
+    title: "AI-Powered Trip Planning",
     description:
-      'Let our AI assistant help you discover amazing places and create the perfect itinerary',
-    color: '#58A6C1',
+      "Let our AI assistant help you discover amazing places and create the perfect itinerary",
+    color: "#58A6C1",
   },
   {
-    id: '2',
+    id: "2",
     icon: MapPin,
-    title: 'Explore Anywhere',
+    title: "Explore Anywhere",
     description:
-      'Find hotels, restaurants, and activities in any destination around the world',
-    color: '#E8845E',
+      "Find hotels, restaurants, and activities in any destination around the world",
+    color: "#E8845E",
   },
   {
-    id: '3',
+    id: "3",
     icon: Calendar,
-    title: 'Organize Your Trip',
+    title: "Organize Your Trip",
     description:
-      'Use our intuitive board to organize and plan every detail of your journey',
-    color: '#7C3AED',
+      "Use our intuitive board to organize and plan every detail of your journey",
+    color: "#7C3AED",
   },
   {
-    id: '4',
+    id: "4",
     icon: Users,
-    title: 'Travel Together',
+    title: "Travel Together",
     description:
-      'Share your plans and collaborate with friends and family in real-time',
-    color: '#10B981',
+      "Share your plans and collaborate with friends and family in real-time",
+    color: "#10B981",
   },
 ];
 
@@ -57,16 +50,8 @@ export default function WelcomeScreen() {
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
 
-  const handleNext = () => {
-    if (activeIndex < ONBOARDING_SLIDES.length - 1) {
-      flatListRef.current?.scrollToIndex({ index: activeIndex + 1 });
-    } else {
-      router.push('/(auth)/sign-in');
-    }
-  };
-
-  const handleSkip = () => {
-    router.replace('/(tabs)/home');
+  const handleGetStarted = () => {
+    router.push("/(auth)/sign-in");
   };
 
   const renderSlide = ({
@@ -80,18 +65,15 @@ export default function WelcomeScreen() {
 
     return (
       <View style={[styles.slide, { width }]}>
-        <View
-          style={[
-            styles.iconContainer,
-            { backgroundColor: item.color },
-          ]}
-        >
+        <View style={[styles.iconContainer, { backgroundColor: item.color }]}>
           <Icon size={48} color="#FFFFFF" />
         </View>
         <Text style={[styles.slideTitle, { color: colors.foreground }]}>
           {item.title}
         </Text>
-        <Text style={[styles.slideDescription, { color: colors.mutedForeground }]}>
+        <Text
+          style={[styles.slideDescription, { color: colors.mutedForeground }]}
+        >
           {item.description}
         </Text>
       </View>
@@ -99,7 +81,9 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.logoRow}>
@@ -110,52 +94,60 @@ export default function WelcomeScreen() {
             Voyagr
           </Text>
         </View>
-        <Pressable onPress={handleSkip}>
-          <Text style={[styles.skipText, { color: colors.primary }]}>Skip</Text>
-        </Pressable>
       </View>
 
-      {/* Slides */}
-      <FlatList
-        ref={flatListRef}
-        data={ONBOARDING_SLIDES}
-        renderItem={renderSlide}
-        keyExtractor={(item) => item.id}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={(e) => {
-          const index = Math.round(e.nativeEvent.contentOffset.x / width);
-          setActiveIndex(index);
-        }}
-        bounces={false}
-      />
+      {/* Content Container */}
+      <View style={styles.content}>
+        {/* Slides */}
+        <FlatList
+          ref={flatListRef}
+          data={ONBOARDING_SLIDES}
+          renderItem={renderSlide}
+          keyExtractor={(item) => item.id}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={(e) => {
+            const index = Math.round(e.nativeEvent.contentOffset.x / width);
+            setActiveIndex(index);
+          }}
+          bounces={false}
+          decelerationRate="fast"
+          snapToInterval={width}
+          snapToAlignment="start"
+          getItemLayout={(_, index) => ({
+            length: width,
+            offset: width * index,
+            index,
+          })}
+        />
 
-      {/* Pagination */}
-      <View style={styles.pagination}>
-        {ONBOARDING_SLIDES.map((_, index) => (
-          <View
-            key={index}
-            style={[
-              styles.dot,
-              {
-                backgroundColor:
-                  index === activeIndex ? colors.primary : colors.border,
-                width: index === activeIndex ? 24 : 8,
-              },
-            ]}
-          />
-        ))}
+        {/* Pagination */}
+        <View style={styles.pagination}>
+          {ONBOARDING_SLIDES.map((_, index) => (
+            <View
+              key={index}
+              style={[
+                styles.dot,
+                {
+                  backgroundColor:
+                    index === activeIndex ? colors.primary : colors.border,
+                  width: index === activeIndex ? 24 : 8,
+                },
+              ]}
+            />
+          ))}
+        </View>
       </View>
 
       {/* Actions */}
-      <View style={styles.actions}>
-        <Button onPress={handleNext} fullWidth>
-          {activeIndex === ONBOARDING_SLIDES.length - 1
-            ? 'Get Started'
-            : 'Continue'}
-        </Button>
-      </View>
+      {activeIndex === ONBOARDING_SLIDES.length - 1 && (
+        <View style={styles.actions}>
+          <Button onPress={handleGetStarted} fullWidth>
+            Get Started
+          </Button>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -164,69 +156,73 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  content: {
+    flex: 1,
+  },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
   logoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
   },
   logo: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   logoText: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+    fontWeight: "bold",
+    color: "#FFFFFF",
   },
   appName: {
     fontSize: 20,
-    fontWeight: 'bold',
-  },
-  skipText: {
-    fontSize: 16,
-    fontWeight: '500',
+    fontWeight: "bold",
   },
   slide: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: width,
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: 40,
   },
   iconContainer: {
     width: 120,
     height: 120,
     borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 40,
   },
   slideTitle: {
     fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
     marginBottom: 16,
   },
   slideDescription: {
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 24,
   },
   pagination: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
-    paddingVertical: 20,
+    paddingTop: 24,
+    paddingBottom: 40,
+    position: "absolute",
+    bottom: 100,
+    left: 0,
+    right: 0,
   },
   dot: {
     height: 8,
