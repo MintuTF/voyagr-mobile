@@ -1,6 +1,6 @@
-import React from 'react';
-import { Stack } from 'expo-router';
-import { useTheme } from '../../src/theme';
+import React from "react";
+import { Stack } from "expo-router";
+import { useTheme } from "../../src/theme";
 
 export default function AuthLayout() {
   const { colors } = useTheme();
@@ -10,7 +10,7 @@ export default function AuthLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
-        animation: 'slide_from_right',
+        animation: "slide_from_right",
       }}
     >
       <Stack.Screen name="sign-in" />

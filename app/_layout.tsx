@@ -6,6 +6,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider, useTheme } from '../src/theme';
 import { ErrorBoundary } from '../src/components/common';
 
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import '@/global.css';
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -19,7 +22,9 @@ function RootLayoutNav() {
   const { colorScheme, colors } = useTheme();
 
   return (
-    <>
+    
+    <GluestackUIProvider mode="dark">
+      <>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -40,6 +45,8 @@ function RootLayoutNav() {
         />
       </Stack>
     </>
+    </GluestackUIProvider>
+  
   );
 }
 
